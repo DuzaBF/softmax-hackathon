@@ -3,6 +3,7 @@
 #include "rvv_softmax_f32.h"
 
 #include <riscv_vector.h>
+#include <math.h>
 
 static float rvv_find_max(const float *in_vec, uint32_t size) {
     float *cur_pos = (float *)in_vec;
@@ -21,7 +22,7 @@ static float rvv_find_max(const float *in_vec, uint32_t size) {
     }
 
     vl = __riscv_vsetvl_e32m1(size);
-    vfloat32m1_t vMax = __riscv_vfmv_v_f_f32m1(0.0f, vl);
+    vfloat32m1_t vMax = __riscv_vfmv_v_f_f32m1(-INFINITY, vl);
 
     vl = __riscv_vsetvl_e32m8(size);
     vMax = __riscv_vfredmax_vs_f32m8_f32m1(vInput, vMax, vl);
