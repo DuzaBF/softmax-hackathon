@@ -18,7 +18,7 @@ static float rvv_find_max(const float *in_vec, uint32_t size) {
         const vfloat32m8_t vNext = __riscv_vle32_v_f32m8(cur_pos, vl);
         cur_pos += vl;
         rem_size -= vl;
-        vInput = __riscv_vfmax_vv_f32m8(vInput, vNext, vl);
+        vInput = __riscv_vfmax_vv_f32m8_tu(vInput, vInput, vNext, vl);
     }
 
     vl = __riscv_vsetvl_e32m1(size);
@@ -59,7 +59,7 @@ int32_t rvv_ace_softmax_f32(const float *in_vec, uint32_t size,
         // exp_f32
         vData = ace_exp_f32m8(vData, vl);
 
-        vSum = __riscv_vfadd_vv_f32m8(vSum, vData, vl);  // accumulate
+        vSum = __riscv_vfadd_vv_f32m8_tu(vSum, vSum, vData, vl);  // accumulate
         // save value to memory
         __riscv_vse32_v_f32m8(cur_out_pos, vData, vl);
 
@@ -184,7 +184,7 @@ int32_t rvv_pure_softmax_f32(const float *in_vec, uint32_t size,
         vData = rvv_fast_pow2(vData, vl);
         //--- pow2_f32 end ---
 
-        vSum = __riscv_vfadd_vv_f32m8(vSum, vData, vl);  // accumulate
+        vSum = __riscv_vfadd_vv_f32m8_tu(vSum, vSum, vData, vl);  // accumulate
 
         // save value to memory
         __riscv_vse32_v_f32m8(cur_out_pos, vData, vl);
